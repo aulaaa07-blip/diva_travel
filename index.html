@@ -1,0 +1,2146 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>DIVA Travel Wisata - Mobile App</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+              mono: ["JetBrains Mono", "monospace"],
+            },
+            colors: {
+              navy: {
+                950: "#061529",
+                900: "#0B2545",
+                800: "#13315C",
+                700: "#134074",
+                600: "#1D528F",
+                100: "#E6EEF8",
+                50: "#F4F7FB",
+              },
+              gold: {
+                600: "#D98A16",
+                500: "#F5A623",
+                400: "#FFB84D",
+                100: "#FEF5E6",
+              },
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      ::-webkit-scrollbar {
+        width: 4px;
+        height: 4px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 9999px;
+      }
+
+      .screen-fade {
+        animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Aturan Khusus Cetak / Print PDF */
+      @media print {
+        body * {
+          visibility: hidden;
+        }
+        body {
+          background: white !important;
+          padding: 0 !important;
+          margin: 0 !important;
+        }
+        #printable-receipt-area,
+        #printable-receipt-area * {
+          visibility: visible;
+        }
+        #printable-receipt-area {
+          position: fixed;
+          left: 0;
+          top: 0;
+          width: 100%;
+          max-width: 100% !important;
+          box-shadow: none !important;
+          border: none !important;
+          margin: 0 !important;
+          padding: 16px !important;
+        }
+        .no-print {
+          display: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body
+    class="bg-slate-200 text-slate-800 min-h-screen flex justify-center font-sans antialiased selection:bg-navy-900 selection:text-white"
+  >
+    <!-- MOBILE APP SHELL (Full-screen di HP, Proporsional 440px di Desktop) -->
+    <div
+      class="w-full max-w-[440px] bg-navy-50 min-h-screen sm:shadow-2xl sm:border-x sm:border-slate-300 flex flex-col relative"
+    >
+      <!-- ===================================================================== -->
+      <!-- MOBILE TOP APP BAR (Muncul di Layar 2, 3, 4)                          -->
+      <!-- ===================================================================== -->
+      <header
+        id="mobile-header"
+        class="no-print hidden bg-navy-900 text-white px-4 py-3.5 sticky top-0 z-30 shadow-md flex items-center justify-between"
+      >
+        <div class="flex items-center gap-2.5">
+          <div
+            class="w-9 h-9 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 shadow-xs"
+          >
+            <svg
+              viewBox="0 0 120 120"
+              class="w-full h-full"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <circle cx="60" cy="60" r="52" fill="#0284C7" />
+              <path
+                d="M22 82 A 48 48 0 0 1 92 22"
+                fill="none"
+                stroke="#0B2545"
+                stroke-width="7"
+                stroke-linecap="round"
+              />
+              <path
+                d="M26 68 Q 65 48 106 24"
+                fill="none"
+                stroke="#F59E0B"
+                stroke-width="6"
+                stroke-linecap="round"
+              />
+              <text
+                x="60"
+                y="72"
+                text-anchor="middle"
+                font-family="Inter, sans-serif"
+                font-weight="900"
+                font-style="italic"
+                font-size="34"
+                fill="#FFFFFF"
+              >
+                D
+              </text>
+            </svg>
+          </div>
+          <div>
+            <span
+              id="header-step-label"
+              class="text-[10px] font-bold uppercase tracking-wider text-gold-400 block leading-none"
+              >Tahap 1 dari 3</span
+            >
+            <h1
+              id="header-page-title"
+              class="text-sm font-extrabold text-white leading-tight mt-0.5"
+            >
+              Layanan &amp; Destinasi
+            </h1>
+          </div>
+        </div>
+
+        <button
+          onclick="switchScreen(1)"
+          title="Keluar Akun"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-navy-800 hover:bg-rose-950 text-slate-200 hover:text-rose-300 border border-navy-700 text-[11px] font-semibold transition"
+        >
+          <span id="nav-username" class="max-w-[75px] truncate"
+            >admin_diva</span
+          >
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+        </button>
+      </header>
+
+      <!-- ===================================================================== -->
+      <!-- LAYAR 1: MOBILE LOGIN                                                 -->
+      <!-- ===================================================================== -->
+      <section
+        id="screen-1"
+        class="screen-view flex-1 flex flex-col justify-between bg-white screen-fade"
+      >
+        <!-- Header Navy Melengkung -->
+        <div
+          class="relative bg-gradient-to-b from-navy-900 via-navy-800 to-navy-900 pt-10 pb-12 px-6 text-center rounded-b-[36px] shadow-md overflow-hidden"
+        >
+          <div
+            class="absolute -top-12 -right-12 w-40 h-40 rounded-full bg-gold-500/15 blur-xl"
+          ></div>
+          <div
+            class="absolute -bottom-10 -left-10 w-36 h-36 rounded-full bg-sky-400/15 blur-xl"
+          ></div>
+
+          <!-- Logo DIVA Travel Wisata -->
+          <div
+            class="relative z-10 bg-white rounded-3xl p-4 shadow-xl mx-auto max-w-[240px] border-2 border-gold-500/30"
+          >
+            <svg
+              viewBox="0 0 360 165"
+              class="w-full h-auto"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <defs>
+                <linearGradient
+                  id="globeGrad"
+                  x1="0%"
+                  y1="0%"
+                  x2="100%"
+                  y2="100%"
+                >
+                  <stop offset="0%" stop-color="#38BDF8" />
+                  <stop offset="100%" stop-color="#0284C7" />
+                </linearGradient>
+                <linearGradient
+                  id="goldSwoosh"
+                  x1="0%"
+                  y1="0%"
+                  x2="100%"
+                  y2="0%"
+                >
+                  <stop offset="0%" stop-color="#D97706" />
+                  <stop offset="50%" stop-color="#F59E0B" />
+                  <stop offset="100%" stop-color="#FBBF24" />
+                </linearGradient>
+                <linearGradient
+                  id="navyGrad"
+                  x1="0%"
+                  y1="0%"
+                  x2="100%"
+                  y2="100%"
+                >
+                  <stop offset="0%" stop-color="#0B2545" />
+                  <stop offset="100%" stop-color="#134074" />
+                </linearGradient>
+              </defs>
+              <circle cx="95" cy="65" r="46" fill="url(#globeGrad)" />
+              <path
+                d="M72 34 C82 30, 96 34, 102 42 C108 50, 96 58, 92 64 C88 70, 98 78, 90 88 C82 95, 72 82, 68 70 C64 58, 62 38, 72 34 Z"
+                fill="#E0F2FE"
+                opacity="0.85"
+              />
+              <path
+                d="M110 44 C122 44, 130 56, 126 68 C122 76, 112 74, 108 64 C104 54, 102 44, 110 44 Z"
+                fill="#E0F2FE"
+                opacity="0.85"
+              />
+              <path
+                d="M44 96 A 56 56 0 0 1 135 30"
+                fill="none"
+                stroke="#0B2545"
+                stroke-width="5"
+                stroke-linecap="round"
+              />
+              <path
+                d="M58 106 C38 82, 46 42, 85 26 C56 46, 54 78, 74 96 L94 86 L92 104 L62 114 Z"
+                fill="url(#goldSwoosh)"
+              />
+              <path
+                d="M54 78 Q 135 55 215 30 L 218 35 Q 138 64 54 78 Z"
+                fill="url(#goldSwoosh)"
+              />
+              <g transform="translate(212, 10) rotate(-18)">
+                <path
+                  d="M0 16 L24 12 L34 2 L40 2 L34 13 L50 11 L55 6 L59 6 L56 14 L60 17 L56 19 L49 18 L34 20 L40 31 L34 31 L23 20 L0 19 Z"
+                  fill="#0B2545"
+                />
+              </g>
+              <text
+                x="102"
+                y="106"
+                font-family="Inter, sans-serif"
+                font-weight="900"
+                font-style="italic"
+                font-size="64"
+                letter-spacing="-2"
+                fill="url(#navyGrad)"
+              >
+                DIVA
+              </text>
+              <path
+                d="M279 79 C273 79, 269 83, 269 88 C269 95, 279 104, 279 104 C279 104, 289 95, 289 88 C289 83, 285 79, 279 79 Z"
+                fill="#F59E0B"
+              />
+              <circle cx="279" cy="88" r="3.5" fill="#FFFFFF" />
+              <text
+                x="180"
+                y="134"
+                text-anchor="middle"
+                font-family="Inter, sans-serif"
+                font-weight="800"
+                font-style="italic"
+                font-size="25"
+                fill="#0B2545"
+                letter-spacing="0.5"
+              >
+                Travel Wisata
+              </text>
+              <path
+                d="M72 152 Q 185 134 305 144 Q 185 142 72 152 Z"
+                fill="url(#goldSwoosh)"
+              />
+              <path
+                d="M135 157 Q 225 144 315 146 Q 225 152 135 157 Z"
+                fill="#0B2545"
+              />
+            </svg>
+          </div>
+
+          <p
+            class="text-gold-400 text-[11px] font-bold tracking-widest uppercase mt-4"
+          >
+            Open Trip Mobile System
+          </p>
+        </div>
+
+        <!-- Form Login Mobile -->
+        <div class="px-6 py-6 flex-1 flex flex-col justify-center">
+          <div class="mb-5">
+            <h2 class="text-xl font-extrabold text-navy-900">Selamat Datang</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Masuk untuk mengelola pemesanan &amp; kalkulasi Open Trip
+            </p>
+          </div>
+
+          <form onsubmit="handleLogin(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-navy-900 mb-1.5"
+                >Username</label
+              >
+              <div class="relative">
+                <span
+                  class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-navy-700"
+                >
+                  <i data-lucide="user" class="w-4 h-4"></i>
+                </span>
+                <input
+                  type="text"
+                  id="login-user"
+                  value="admin_diva"
+                  required
+                  class="w-full pl-10 pr-4 py-3 bg-navy-50/80 border border-slate-200 rounded-2xl text-sm font-medium text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-800 focus:bg-white transition"
+                />
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="block text-xs font-bold text-navy-900"
+                  >Password</label
+                >
+                <span class="text-[11px] font-semibold text-gold-600"
+                  >Demo siap pakai</span
+                >
+              </div>
+              <div class="relative">
+                <span
+                  class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-navy-700"
+                >
+                  <i data-lucide="key-round" class="w-4 h-4"></i>
+                </span>
+                <input
+                  type="password"
+                  id="login-pwd"
+                  value="divatravel2026"
+                  required
+                  class="w-full pl-10 pr-11 py-3 bg-navy-50/80 border border-slate-200 rounded-2xl text-sm font-medium text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-800 focus:bg-white transition"
+                />
+                <button
+                  type="button"
+                  onclick="togglePassword()"
+                  class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-navy-800"
+                >
+                  <i id="pwd-eye-icon" data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs pt-1">
+              <label
+                class="flex items-center gap-2 text-slate-600 cursor-pointer"
+              >
+                <input
+                  type="checkbox"
+                  checked
+                  class="rounded border-slate-300 text-navy-900 focus:ring-navy-800"
+                />
+                <span>Ingat sesi login</span>
+              </label>
+              <span class="text-slate-400 font-medium">Mobile v2.6</span>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full mt-2 bg-navy-900 hover:bg-navy-800 active:scale-[0.98] text-white font-bold py-3.5 px-5 rounded-2xl shadow-lg shadow-navy-900/20 flex items-center justify-center gap-2 transition"
+            >
+              <span>Masuk ke Aplikasi</span>
+              <i data-lucide="arrow-right" class="w-4 h-4 text-gold-400"></i>
+            </button>
+          </form>
+        </div>
+
+        <!-- Footer -->
+        <div
+          class="px-6 py-4 bg-slate-50 border-t border-slate-100 text-center"
+        >
+          <p class="text-[11px] text-slate-400">
+            &copy; 2026 DIVA Travel Wisata &bull; Sistem Kalkulasi Terpadu
+          </p>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- MAIN CONTENT AREA (Layar 2, 3, 4 dengan padding bawah untuk Nav Bar)  -->
+      <!-- ===================================================================== -->
+      <main id="workspace-container" class="hidden flex-1 pb-24">
+        <!-- ================================================================= -->
+        <!-- LAYAR 2: DATA LAYANAN & DESTINASI (Mobile Stack Cards)            -->
+        <!-- ================================================================= -->
+        <section id="screen-2" class="screen-view p-4 space-y-4 screen-fade">
+          <!-- Card 1: Jadwal & Pelanggan -->
+          <div
+            class="bg-white p-4 rounded-2xl shadow-xs border border-slate-200/80 space-y-3.5"
+          >
+            <div
+              class="flex items-center justify-between border-b border-slate-100 pb-2.5"
+            >
+              <h2
+                class="text-xs font-extrabold text-navy-900 flex items-center gap-1.5"
+              >
+                <i
+                  data-lucide="calendar-check"
+                  class="w-4 h-4 text-gold-500"
+                ></i>
+                Jadwal &amp; Identitas Pemesan
+              </h2>
+              <span
+                class="text-[10px] bg-navy-100 text-navy-800 px-2 py-0.5 rounded-full font-bold"
+                >Wajib</span
+              >
+            </div>
+
+            <!-- 1. Tanggal Daftar Otomatis -->
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1"
+                >1. Tanggal Daftar (Otomatis)</label
+              >
+              <div
+                class="flex items-center justify-between px-3.5 py-2.5 bg-navy-50 border border-navy-100 rounded-xl text-xs font-bold text-navy-900"
+              >
+                <span id="tgl-daftar-text">09 Desember 2026</span>
+                <span
+                  class="text-[10px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded font-bold"
+                  >AUTO</span
+                >
+              </div>
+            </div>
+
+            <!-- 2. Tanggal Kegiatan -->
+            <div>
+              <label class="block text-[11px] font-bold text-navy-900 mb-1"
+                >2. Tanggal Kegiatan</label
+              >
+              <input
+                type="date"
+                id="input-tgl-kegiatan"
+                value="2026-12-20"
+                onchange="syncState()"
+                class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-800"
+              />
+            </div>
+
+            <!-- 3. Nama Pelanggan / Instansi -->
+            <div>
+              <label class="block text-[11px] font-bold text-navy-900 mb-1"
+                >3. Nama Pelanggan / Instansi</label
+              >
+              <div class="relative">
+                <span
+                  class="absolute inset-y-0 left-0 pl-3 flex items-center text-navy-700"
+                >
+                  <i data-lucide="building-2" class="w-4 h-4"></i>
+                </span>
+                <input
+                  type="text"
+                  id="input-pelanggan"
+                  value="SDN Masigit 01"
+                  placeholder="Contoh: SDN Masigit 01 / PT Maju Jaya"
+                  oninput="syncState()"
+                  class="w-full pl-9 pr-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-800"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Tujuan Wisata (3 Destinasi) -->
+          <div
+            class="bg-white p-4 rounded-2xl shadow-xs border border-slate-200/80 space-y-3"
+          >
+            <div
+              class="flex items-center justify-between border-b border-slate-100 pb-2.5"
+            >
+              <h2
+                class="text-xs font-extrabold text-navy-900 flex items-center gap-1.5"
+              >
+                <i data-lucide="map" class="w-4 h-4 text-gold-500"></i>
+                4. Tujuan Wisata
+              </h2>
+              <span
+                class="text-[10px] bg-gold-100 text-gold-600 px-2 py-0.5 rounded-full font-bold"
+                >Link Tiket</span
+              >
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1"
+                >Destinasi 1</label
+              >
+              <div class="relative">
+                <span
+                  class="absolute inset-y-0 left-0 pl-3 flex items-center font-mono font-bold text-xs text-gold-600"
+                  >01</span
+                >
+                <input
+                  type="text"
+                  id="input-dest-1"
+                  value="World of Wonders"
+                  oninput="syncState()"
+                  class="w-full pl-9 pr-3.5 py-2.5 bg-slate-50 focus:bg-white border border-slate-200 rounded-xl text-xs font-semibold text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-800"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1"
+                >Destinasi 2</label
+              >
+              <div class="relative">
+                <span
+                  class="absolute inset-y-0 left-0 pl-3 flex items-center font-mono font-bold text-xs text-gold-600"
+                  >02</span
+                >
+                <input
+                  type="text"
+                  id="input-dest-2"
+                  value="Museum Benteng Heritage"
+                  oninput="syncState()"
+                  class="w-full pl-9 pr-3.5 py-2.5 bg-slate-50 focus:bg-white border border-slate-200 rounded-xl text-xs font-semibold text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-800"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1"
+                >Destinasi 3</label
+              >
+              <div class="relative">
+                <span
+                  class="absolute inset-y-0 left-0 pl-3 flex items-center font-mono font-bold text-xs text-gold-600"
+                  >03</span
+                >
+                <input
+                  type="text"
+                  id="input-dest-3"
+                  value="Pusat Oleh-Oleh Khas"
+                  oninput="syncState()"
+                  class="w-full pl-9 pr-3.5 py-2.5 bg-slate-50 focus:bg-white border border-slate-200 rounded-xl text-xs font-semibold text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-800"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Penjemputan -->
+          <div
+            class="bg-white p-4 rounded-2xl shadow-xs border border-slate-200/80 space-y-3"
+          >
+            <div class="border-b border-slate-100 pb-2">
+              <h2
+                class="text-xs font-extrabold text-navy-900 flex items-center gap-1.5"
+              >
+                <i data-lucide="bus" class="w-4 h-4 text-gold-500"></i>
+                Detail Penjemputan
+              </h2>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="col-span-2">
+                <label class="block text-[11px] font-bold text-navy-900 mb-1"
+                  >5. Lokasi Jemput</label
+                >
+                <input
+                  type="text"
+                  id="input-lokasi"
+                  value="Halaman SDN Masigit 01"
+                  oninput="syncState()"
+                  class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-medium text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-800"
+                />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-navy-900 mb-1"
+                  >6. Jam</label
+                >
+                <input
+                  type="time"
+                  id="input-jam"
+                  value="06:30"
+                  onchange="syncState()"
+                  class="w-full px-2.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-800"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Tombol Lanjut -->
+          <button
+            onclick="switchScreen(3)"
+            class="w-full bg-navy-900 hover:bg-navy-800 active:scale-[0.98] text-white text-xs font-bold py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2 transition"
+          >
+            <span>Lanjut ke Kalkulasi Biaya</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 text-gold-400"></i>
+          </button>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- LAYAR 3: KALKULASI BIAYA & PER PAX (Mobile Single-Column)         -->
+        <!-- ================================================================= -->
+        <section
+          id="screen-3"
+          class="screen-view hidden p-4 space-y-4 screen-fade"
+        >
+          <!-- Quick Jump Pills -->
+          <div class="flex gap-2">
+            <button
+              onclick="scrollToEl('sec-komponen')"
+              class="flex-1 py-2 px-3 rounded-xl bg-navy-900 text-white text-[11px] font-bold shadow-xs"
+            >
+              1. Komponen Biaya
+            </button>
+            <button
+              onclick="scrollToEl('sec-perpax')"
+              class="flex-1 py-2 px-3 rounded-xl bg-gold-100 text-navy-900 border border-gold-400/60 text-[11px] font-bold"
+            >
+              2. Harga Per Pax
+            </button>
+          </div>
+
+          <!-- Card Komponen Biaya -->
+          <div
+            id="sec-komponen"
+            class="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden scroll-mt-16"
+          >
+            <div
+              class="bg-navy-800 text-white px-4 py-2.5 flex items-center justify-between"
+            >
+              <span class="text-xs font-bold flex items-center gap-1.5">
+                <i data-lucide="check-square" class="w-4 h-4 text-gold-400"></i>
+                Komponen Biaya (Checklist)
+              </span>
+              <span class="text-[10px] text-slate-300">Rupiah (Rp)</span>
+            </div>
+
+            <div class="divide-y divide-slate-100 p-3.5 space-y-3">
+              <!-- 1. Transportasi -->
+              <div class="pt-0.5 flex items-center justify-between gap-2">
+                <label
+                  class="flex items-center gap-2 text-xs font-semibold text-navy-900 cursor-pointer flex-1"
+                >
+                  <input
+                    type="checkbox"
+                    id="chk-transport"
+                    checked
+                    onchange="recalculate()"
+                    class="w-4 h-4 rounded text-navy-900"
+                  />
+                  <span>Transportasi (Bus)</span>
+                </label>
+                <div class="relative w-32">
+                  <span
+                    class="absolute left-2 top-1.5 text-[10px] text-slate-400"
+                    >Rp</span
+                  >
+                  <input
+                    type="number"
+                    id="cost-transport"
+                    value="3500000"
+                    step="50000"
+                    oninput="recalculate()"
+                    class="w-full pl-6 pr-2 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-right text-navy-900 focus:bg-white"
+                  />
+                </div>
+              </div>
+
+              <!-- 2. Tiket Masuk Wisata -->
+              <div class="pt-2.5">
+                <div class="flex items-center justify-between mb-1.5">
+                  <label
+                    class="flex items-center gap-2 text-xs font-semibold text-navy-900 cursor-pointer"
+                  >
+                    <input
+                      type="checkbox"
+                      id="chk-tiket"
+                      checked
+                      onchange="recalculate()"
+                      class="w-4 h-4 rounded text-navy-900"
+                    />
+                    <span>Tiket Masuk Wisata</span>
+                  </label>
+                  <span
+                    class="text-[10px] bg-gold-100 text-gold-600 px-2 py-0.5 rounded font-bold"
+                    >Link Destinasi</span
+                  >
+                </div>
+                <div
+                  class="pl-5 space-y-2 border-l-2 border-gold-400/70 ml-1.5"
+                >
+                  <div class="flex items-center justify-between gap-2">
+                    <span
+                      id="lbl-tiket-1"
+                      class="text-[11px] text-slate-600 truncate flex-1"
+                      >1. World of Wonders</span
+                    >
+                    <div class="relative w-28">
+                      <span
+                        class="absolute left-2 top-1.5 text-[10px] text-slate-400"
+                        >Rp</span
+                      >
+                      <input
+                        type="number"
+                        id="cost-tiket-1"
+                        value="2700000"
+                        step="10000"
+                        oninput="recalculate()"
+                        class="w-full pl-6 pr-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono font-semibold text-right text-navy-900"
+                      />
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span
+                      id="lbl-tiket-2"
+                      class="text-[11px] text-slate-600 truncate flex-1"
+                      >2. Museum Benteng Heritage</span
+                    >
+                    <div class="relative w-28">
+                      <span
+                        class="absolute left-2 top-1.5 text-[10px] text-slate-400"
+                        >Rp</span
+                      >
+                      <input
+                        type="number"
+                        id="cost-tiket-2"
+                        value="1080000"
+                        step="10000"
+                        oninput="recalculate()"
+                        class="w-full pl-6 pr-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono font-semibold text-right text-navy-900"
+                      />
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span
+                      id="lbl-tiket-3"
+                      class="text-[11px] text-slate-600 truncate flex-1"
+                      >3. Pusat Oleh-Oleh Khas</span
+                    >
+                    <div class="relative w-28">
+                      <span
+                        class="absolute left-2 top-1.5 text-[10px] text-slate-400"
+                        >Rp</span
+                      >
+                      <input
+                        type="number"
+                        id="cost-tiket-3"
+                        value="0"
+                        step="10000"
+                        oninput="recalculate()"
+                        class="w-full pl-6 pr-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono font-semibold text-right text-navy-900"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 3. Makan -->
+              <div class="pt-2.5">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <label
+                    class="flex items-center gap-2 text-xs font-semibold text-navy-900 cursor-pointer"
+                  >
+                    <input
+                      type="checkbox"
+                      id="chk-makan"
+                      checked
+                      onchange="recalculate()"
+                      class="w-4 h-4 rounded text-navy-900"
+                    />
+                    <span>Konsumsi Makan</span>
+                  </label>
+                  <span
+                    id="subtotal-makan-badge"
+                    class="text-[11px] font-mono font-bold text-navy-800"
+                    >Rp 1.620.000</span
+                  >
+                </div>
+                <div class="pl-5 flex items-center gap-2">
+                  <div
+                    class="flex items-center bg-slate-50 border border-slate-200 rounded-lg px-2 py-1"
+                  >
+                    <input
+                      type="number"
+                      id="makan-freq"
+                      value="2"
+                      min="1"
+                      max="10"
+                      oninput="recalculate()"
+                      class="w-7 text-xs font-bold text-center bg-transparent text-navy-900 focus:outline-none"
+                    />
+                    <span class="text-[11px] text-slate-500">x</span>
+                  </div>
+                  <span class="text-xs text-slate-400">&times;</span>
+                  <div class="relative flex-1">
+                    <span
+                      class="absolute left-2 top-1.5 text-[10px] text-slate-400"
+                      >Rp</span
+                    >
+                    <input
+                      type="number"
+                      id="cost-makan-unit"
+                      value="810000"
+                      step="10000"
+                      oninput="recalculate()"
+                      class="w-full pl-6 pr-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono font-semibold text-right text-navy-900"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <!-- 4. Snack -->
+              <div class="pt-2.5">
+                <label
+                  class="flex items-center gap-2 text-xs font-semibold text-navy-900 cursor-pointer mb-1.5"
+                >
+                  <input
+                    type="checkbox"
+                    id="chk-snack"
+                    checked
+                    onchange="recalculate()"
+                    class="w-4 h-4 rounded text-navy-900"
+                  />
+                  <span>Snack (Pagi &amp; Sore)</span>
+                </label>
+                <div class="pl-5 grid grid-cols-2 gap-2">
+                  <div>
+                    <span class="text-[10px] text-slate-500 block mb-0.5"
+                      >Snack Pagi</span
+                    >
+                    <div class="relative">
+                      <span
+                        class="absolute left-2 top-1.5 text-[10px] text-slate-400"
+                        >Rp</span
+                      >
+                      <input
+                        type="number"
+                        id="cost-snack-pagi"
+                        value="350000"
+                        step="10000"
+                        oninput="recalculate()"
+                        class="w-full pl-6 pr-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono font-semibold text-right text-navy-900"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <span class="text-[10px] text-slate-500 block mb-0.5"
+                      >Snack Sore</span
+                    >
+                    <div class="relative">
+                      <span
+                        class="absolute left-2 top-1.5 text-[10px] text-slate-400"
+                        >Rp</span
+                      >
+                      <input
+                        type="number"
+                        id="cost-snack-sore"
+                        value="350000"
+                        step="10000"
+                        oninput="recalculate()"
+                        class="w-full pl-6 pr-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono font-semibold text-right text-navy-900"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 5. Welcome Drink -->
+              <div class="pt-2.5 flex items-center justify-between gap-2">
+                <label
+                  class="flex items-center gap-2 text-xs font-semibold text-navy-900 cursor-pointer flex-1"
+                >
+                  <input
+                    type="checkbox"
+                    id="chk-drink"
+                    checked
+                    onchange="recalculate()"
+                    class="w-4 h-4 rounded text-navy-900"
+                  />
+                  <span>Welcome Drink</span>
+                </label>
+                <div class="relative w-32">
+                  <span
+                    class="absolute left-2 top-1.5 text-[10px] text-slate-400"
+                    >Rp</span
+                  >
+                  <input
+                    type="number"
+                    id="cost-drink"
+                    value="150000"
+                    step="10000"
+                    oninput="recalculate()"
+                    class="w-full pl-6 pr-2 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-semibold text-right text-navy-900"
+                  />
+                </div>
+              </div>
+
+              <!-- 6. Parkir & Tol -->
+              <div class="pt-2.5 flex items-center justify-between gap-2">
+                <label
+                  class="flex items-center gap-2 text-xs font-semibold text-navy-900 cursor-pointer flex-1"
+                >
+                  <input
+                    type="checkbox"
+                    id="chk-parkir"
+                    checked
+                    onchange="recalculate()"
+                    class="w-4 h-4 rounded text-navy-900"
+                  />
+                  <span>Biaya Parkir &amp; Tol</span>
+                </label>
+                <div class="relative w-32">
+                  <span
+                    class="absolute left-2 top-1.5 text-[10px] text-slate-400"
+                    >Rp</span
+                  >
+                  <input
+                    type="number"
+                    id="cost-parkir"
+                    value="200000"
+                    step="10000"
+                    oninput="recalculate()"
+                    class="w-full pl-6 pr-2 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-semibold text-right text-navy-900"
+                  />
+                </div>
+              </div>
+
+              <!-- 7. Tip Sopir -->
+              <div class="pt-2.5 flex items-center justify-between gap-2">
+                <label
+                  class="flex items-center gap-2 text-xs font-semibold text-navy-900 cursor-pointer flex-1"
+                >
+                  <input
+                    type="checkbox"
+                    id="chk-sopir"
+                    checked
+                    onchange="recalculate()"
+                    class="w-4 h-4 rounded text-navy-900"
+                  />
+                  <span>Tip Sopir &amp; Kernet</span>
+                </label>
+                <div class="relative w-32">
+                  <span
+                    class="absolute left-2 top-1.5 text-[10px] text-slate-400"
+                    >Rp</span
+                  >
+                  <input
+                    type="number"
+                    id="cost-sopir"
+                    value="250000"
+                    step="10000"
+                    oninput="recalculate()"
+                    class="w-full pl-6 pr-2 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-semibold text-right text-navy-900"
+                  />
+                </div>
+              </div>
+
+              <!-- 8. Honor Tour Leader -->
+              <div class="pt-2.5 flex items-center justify-between gap-2">
+                <label
+                  class="flex items-center gap-2 text-xs font-semibold text-navy-900 cursor-pointer flex-1"
+                >
+                  <input
+                    type="checkbox"
+                    id="chk-tl"
+                    checked
+                    onchange="recalculate()"
+                    class="w-4 h-4 rounded text-navy-900"
+                  />
+                  <span>Honor Tour Leader</span>
+                </label>
+                <div class="relative w-32">
+                  <span
+                    class="absolute left-2 top-1.5 text-[10px] text-slate-400"
+                    >Rp</span
+                  >
+                  <input
+                    type="number"
+                    id="cost-tl"
+                    value="300000"
+                    step="10000"
+                    oninput="recalculate()"
+                    class="w-full pl-6 pr-2 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-semibold text-right text-navy-900"
+                  />
+                </div>
+              </div>
+
+              <!-- 9. Honor Tour Guide -->
+              <div class="pt-2.5 flex items-center justify-between gap-2">
+                <label
+                  class="flex items-center gap-2 text-xs font-semibold text-navy-900 cursor-pointer flex-1"
+                >
+                  <input
+                    type="checkbox"
+                    id="chk-guide"
+                    checked
+                    onchange="recalculate()"
+                    class="w-4 h-4 rounded text-navy-900"
+                  />
+                  <span>Honor Tour Guide</span>
+                </label>
+                <div class="relative w-32">
+                  <span
+                    class="absolute left-2 top-1.5 text-[10px] text-slate-400"
+                    >Rp</span
+                  >
+                  <input
+                    type="number"
+                    id="cost-guide"
+                    value="250000"
+                    step="10000"
+                    oninput="recalculate()"
+                    class="w-full pl-6 pr-2 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-semibold text-right text-navy-900"
+                  />
+                </div>
+              </div>
+
+              <!-- 10. Biaya Tambahan Khusus -->
+              <div class="pt-2.5 flex items-center justify-between gap-2">
+                <label
+                  class="flex items-center gap-2 text-xs font-semibold text-navy-900 cursor-pointer flex-1"
+                >
+                  <input
+                    type="checkbox"
+                    id="chk-extra"
+                    onchange="recalculate()"
+                    class="w-4 h-4 rounded text-navy-900"
+                  />
+                  <span
+                    >Biaya Tambahan
+                    <span class="text-[10px] text-slate-400 block font-normal"
+                      >(opsional)</span
+                    ></span
+                  >
+                </label>
+                <div class="relative w-32">
+                  <span
+                    class="absolute left-2 top-1.5 text-[10px] text-slate-400"
+                    >Rp</span
+                  >
+                  <input
+                    type="number"
+                    id="cost-extra"
+                    value="150000"
+                    step="10000"
+                    oninput="recalculate()"
+                    class="w-full pl-6 pr-2 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-semibold text-right text-navy-900"
+                  />
+                </div>
+              </div>
+
+              <!-- 11. Margin / Profit -->
+              <div
+                class="pt-2.5 bg-gold-100/70 -mx-3.5 px-3.5 py-2.5 flex items-center justify-between gap-2"
+              >
+                <label
+                  class="flex items-center gap-2 text-xs font-bold text-navy-900 cursor-pointer flex-1"
+                >
+                  <input
+                    type="checkbox"
+                    id="chk-margin"
+                    checked
+                    onchange="recalculate()"
+                    class="w-4 h-4 rounded text-gold-600"
+                  />
+                  <span>Margin / Profit</span>
+                </label>
+                <div class="relative w-32">
+                  <span
+                    class="absolute left-2 top-1.5 text-[10px] font-bold text-gold-600"
+                    >Rp</span
+                  >
+                  <input
+                    type="number"
+                    id="cost-margin"
+                    value="1090000"
+                    step="50000"
+                    oninput="recalculate()"
+                    class="w-full pl-6 pr-2 py-1.5 bg-white border border-gold-400 rounded-xl text-xs font-mono font-bold text-right text-navy-900"
+                  />
+                </div>
+              </div>
+
+              <!-- 12. Diskon -->
+              <div class="pt-2.5 flex items-center justify-between gap-2">
+                <label
+                  class="flex items-center gap-2 text-xs font-semibold text-emerald-800 cursor-pointer"
+                >
+                  <input
+                    type="checkbox"
+                    id="chk-diskon"
+                    checked
+                    onchange="recalculate()"
+                    class="w-4 h-4 rounded text-emerald-600"
+                  />
+                  <span>Diskon</span>
+                </label>
+                <div class="flex items-center gap-1.5">
+                  <div class="relative w-16">
+                    <input
+                      type="number"
+                      id="diskon-persen"
+                      value="3.5"
+                      step="0.5"
+                      min="0"
+                      max="100"
+                      oninput="recalculate()"
+                      class="w-full pl-1.5 pr-5 py-1 bg-emerald-50 border border-emerald-200 rounded-lg text-xs font-mono font-bold text-right text-emerald-800"
+                    />
+                    <span
+                      class="absolute right-1.5 top-1 text-[11px] font-bold text-emerald-600"
+                      >%</span
+                    >
+                  </div>
+                  <span
+                    id="diskon-nominal-text"
+                    class="text-[11px] font-mono font-bold text-emerald-700 min-w-[85px] text-right"
+                    >- Rp 396.900</span
+                  >
+                </div>
+              </div>
+
+              <!-- 13. Nominal DP -->
+              <div class="pt-2.5 flex items-center justify-between gap-2">
+                <label
+                  class="flex items-center gap-2 text-xs font-semibold text-navy-900 cursor-pointer"
+                >
+                  <input
+                    type="checkbox"
+                    id="chk-dp"
+                    checked
+                    onchange="recalculate()"
+                    class="w-4 h-4 rounded text-navy-900"
+                  />
+                  <span>Nominal DP</span>
+                </label>
+                <div class="relative w-32">
+                  <span
+                    class="absolute left-2 top-1.5 text-[10px] text-slate-400"
+                    >Rp</span
+                  >
+                  <input
+                    type="number"
+                    id="cost-dp"
+                    value="2500000"
+                    step="50000"
+                    min="0"
+                    oninput="recalculate()"
+                    class="w-full pl-6 pr-2 py-1.5 bg-navy-50 border border-navy-200 rounded-xl text-xs font-mono font-bold text-right text-navy-900 focus:bg-white"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card Kalkulasi Lanjutan (Per Pax) -->
+          <div
+            id="sec-perpax"
+            class="bg-gradient-to-br from-navy-900 via-navy-800 to-navy-950 text-white rounded-2xl p-4 shadow-lg border border-navy-700 space-y-3.5 scroll-mt-16"
+          >
+            <div
+              class="flex items-center justify-between border-b border-navy-700 pb-2.5"
+            >
+              <span
+                class="text-xs font-bold text-gold-400 flex items-center gap-1.5"
+              >
+                <i data-lucide="users" class="w-4 h-4"></i>
+                Kalkulasi Harga Per Pax
+              </span>
+              <span
+                class="text-[10px] bg-navy-700 px-2 py-0.5 rounded text-slate-200"
+                >Real-Time</span
+              >
+            </div>
+
+            <div class="space-y-1.5 text-xs">
+              <div class="flex justify-between text-slate-300">
+                <span>Subtotal + Margin:</span>
+                <span
+                  id="calc-subtotal"
+                  class="font-mono font-semibold text-white"
+                  >Rp 11.340.000</span
+                >
+              </div>
+              <div class="flex justify-between text-emerald-300">
+                <span>Potongan Diskon:</span>
+                <span id="calc-diskon" class="font-mono font-semibold"
+                  >- Rp 396.900</span
+                >
+              </div>
+              <div
+                class="flex justify-between text-sm font-bold pt-1.5 border-t border-navy-700/80 text-white"
+              >
+                <span>Total Biaya:</span>
+                <span id="calc-grand-total" class="font-mono text-gold-400"
+                  >Rp 10.943.100</span
+                >
+              </div>
+            </div>
+
+            <!-- Input Banyaknya Peserta -->
+            <div
+              class="bg-navy-950/70 p-3 rounded-xl border border-navy-700 flex items-center justify-between gap-3"
+            >
+              <div>
+                <label class="block text-xs font-bold text-white"
+                  >Banyaknya Peserta</label
+                >
+                <span class="text-[10px] text-slate-400"
+                  >Pembagi total biaya</span
+                >
+              </div>
+              <div class="flex items-center gap-2">
+                <input
+                  type="number"
+                  id="input-pax"
+                  value="54"
+                  min="1"
+                  oninput="recalculate()"
+                  class="w-16 px-2 py-1.5 bg-white text-navy-950 rounded-xl text-sm font-mono font-extrabold text-center focus:outline-none focus:ring-2 focus:ring-gold-500"
+                />
+                <span class="text-xs font-bold text-gold-400">Pax</span>
+              </div>
+            </div>
+
+            <!-- Result: Harga Per Orang -->
+            <div
+              class="bg-gold-500 text-navy-950 rounded-xl p-3.5 flex items-center justify-between shadow-inner"
+            >
+              <div>
+                <span
+                  class="text-[10px] uppercase tracking-wider font-extrabold block opacity-85"
+                  >Harga Per Pax</span
+                >
+                <span class="text-[11px] font-medium"
+                  >Total &divide; <span id="lbl-pax-count">54</span> Orang</span
+                >
+              </div>
+              <div class="text-right">
+                <span
+                  id="calc-per-pax"
+                  class="text-lg font-mono font-black tracking-tight"
+                  >Rp 202.650</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <!-- Tombol Buat Kwitansi -->
+          <button
+            onclick="switchScreen(4)"
+            class="w-full bg-navy-900 hover:bg-navy-800 active:scale-[0.98] text-white text-xs font-bold py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2 transition"
+          >
+            <i data-lucide="file-check-2" class="w-4 h-4 text-gold-400"></i>
+            <span>Buat Kwitansi Resmi</span>
+          </button>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- LAYAR 4: OUTPUT & KWITANSI (Mobile Receipt Card)                  -->
+        <!-- ================================================================= -->
+        <section
+          id="screen-4"
+          class="screen-view hidden p-4 space-y-4 screen-fade"
+        >
+          <!-- Mode Switcher (Pelanggan vs Admin) -->
+          <div
+            class="no-print grid grid-cols-2 p-1 bg-white rounded-2xl border border-slate-200 shadow-xs"
+          >
+            <button
+              onclick="switchReceiptMode('pelanggan')"
+              id="tab-kw-pelanggan"
+              class="py-2 px-3 rounded-xl text-xs font-bold bg-navy-900 text-white shadow-xs transition"
+            >
+              Kwitansi Pelanggan
+            </button>
+            <button
+              onclick="switchReceiptMode('admin')"
+              id="tab-kw-admin"
+              class="py-2 px-3 rounded-xl text-xs font-semibold text-navy-800 hover:bg-navy-50 transition"
+            >
+              Kwitansi Admin
+            </button>
+          </div>
+
+          <!-- PRINTABLE INVOICE / RECEIPT PAPER -->
+          <div
+            id="printable-receipt-area"
+            class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 text-slate-800 relative overflow-hidden"
+          >
+            <div
+              class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-navy-900 via-gold-500 to-navy-900"
+            ></div>
+
+            <!-- Header Logo -->
+            <div class="flex flex-col items-center text-center pt-1 pb-4">
+              <div class="w-36 mb-1">
+                <svg
+                  viewBox="0 0 360 155"
+                  class="w-full h-auto"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle cx="95" cy="65" r="44" fill="#0284C7" />
+                  <path
+                    d="M72 34 C82 30, 96 34, 102 42 C108 50, 96 58, 92 64 C88 70, 98 78, 90 88 C82 95, 72 82, 68 70 Z"
+                    fill="#E0F2FE"
+                    opacity="0.85"
+                  />
+                  <path
+                    d="M44 96 A 54 54 0 0 1 135 30"
+                    fill="none"
+                    stroke="#0B2545"
+                    stroke-width="5"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    d="M58 106 C38 82, 46 42, 85 26 C56 46, 54 78, 74 96 L94 86 L92 104 L62 114 Z"
+                    fill="#F59E0B"
+                  />
+                  <path
+                    d="M54 78 Q 135 55 215 30 L 218 35 Q 138 64 54 78 Z"
+                    fill="#F59E0B"
+                  />
+                  <g transform="translate(212, 10) rotate(-18)">
+                    <path
+                      d="M0 16 L24 12 L34 2 L40 2 L34 13 L50 11 L55 6 L59 6 L56 14 L60 17 L56 19 L49 18 L34 20 L40 31 L34 31 L23 20 L0 19 Z"
+                      fill="#0B2545"
+                    />
+                  </g>
+                  <text
+                    x="102"
+                    y="106"
+                    font-family="Inter, sans-serif"
+                    font-weight="900"
+                    font-style="italic"
+                    font-size="64"
+                    letter-spacing="-2"
+                    fill="#0B2545"
+                  >
+                    DIVA
+                  </text>
+                  <path
+                    d="M279 79 C273 79, 269 83, 269 88 C269 95, 279 104, 279 104 C279 104, 289 95, 289 88 C289 83, 285 79, 279 79 Z"
+                    fill="#F59E0B"
+                  />
+                  <circle cx="279" cy="88" r="3.5" fill="#FFFFFF" />
+                  <text
+                    x="180"
+                    y="134"
+                    text-anchor="middle"
+                    font-family="Inter, sans-serif"
+                    font-weight="800"
+                    font-style="italic"
+                    font-size="25"
+                    fill="#0B2545"
+                  >
+                    Travel Wisata
+                  </text>
+                </svg>
+              </div>
+              <span
+                id="receipt-badge-role"
+                class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-navy-100 text-navy-900"
+              >
+                KWITANSI RESMI PELANGGAN
+              </span>
+            </div>
+
+            <!-- Invoice Title & Meta -->
+            <div
+              class="flex items-start justify-between gap-2 pb-3 border-b-2 border-navy-900"
+            >
+              <div>
+                <h3
+                  class="text-xl font-extrabold text-navy-900 tracking-tight leading-none"
+                >
+                  Invoice
+                </h3>
+                <p class="text-[11px] font-bold text-slate-600 mt-1">
+                  Open Trip Activity
+                </p>
+              </div>
+              <div class="text-right font-mono text-[10px] space-y-0.5">
+                <div>
+                  <span class="text-slate-500">No:</span>
+                  <strong class="text-navy-900">DTV-26.009</strong>
+                </div>
+                <div>
+                  <span class="text-slate-500">Daftar:</span>
+                  <span id="rec-tgl-daftar">09/12/2026</span>
+                </div>
+                <div>
+                  <span class="text-slate-500">Trip:</span>
+                  <strong id="rec-tgl-kegiatan" class="text-gold-600"
+                    >20/12/2026</strong
+                  >
+                </div>
+              </div>
+            </div>
+
+            <!-- Info Pelanggan & Rute -->
+            <div
+              class="my-3 bg-navy-50/80 rounded-xl p-3 border border-navy-100 text-[11px] space-y-1.5"
+            >
+              <div>
+                <span class="font-bold text-navy-900">Pelanggan:</span>
+                <strong id="rec-pelanggan" class="text-navy-900"
+                  >SDN Masigit 01</strong
+                >
+              </div>
+              <div>
+                <span class="font-bold text-navy-900">Tujuan:</span>
+                <span id="rec-destinasi" class="text-slate-700">-</span>
+              </div>
+              <div>
+                <span class="font-bold text-navy-900">Jemput:</span>
+                <span id="rec-lokasi" class="text-slate-700">-</span> &bull;
+                <strong id="rec-jam" class="text-navy-900">06:30 WIB</strong>
+              </div>
+            </div>
+
+            <!-- Tabel Service -->
+            <div class="mt-3">
+              <div
+                class="grid grid-cols-12 text-[10px] font-mono font-bold uppercase tracking-wider text-navy-900 border-b border-slate-300 pb-1.5"
+              >
+                <div class="col-span-6">SERVICE</div>
+                <div class="col-span-3 text-right">PER PAX</div>
+                <div class="col-span-3 text-right">TOTAL</div>
+              </div>
+
+              <div
+                class="grid grid-cols-12 py-3 text-[11px] font-mono border-b border-slate-200 items-start"
+              >
+                <div class="col-span-6 pr-1.5 font-sans">
+                  <p class="font-bold text-navy-900">Paket Open Trip</p>
+                  <p
+                    id="rec-service-desc"
+                    class="text-[10px] text-slate-600 mt-0.5"
+                  >
+                    World of Wonders &bull; <strong>54 Pax</strong>
+                  </p>
+                </div>
+                <div
+                  id="rec-unit-price"
+                  class="col-span-3 text-right font-semibold text-slate-700"
+                >
+                  Rp202.650
+                </div>
+                <div
+                  id="rec-subtotal"
+                  class="col-span-3 text-right font-bold text-navy-900"
+                >
+                  Rp11.340.000
+                </div>
+              </div>
+            </div>
+
+            <!-- KHUSUS MODE ADMIN -->
+            <div
+              id="admin-breakdown-box"
+              class="hidden mt-3 bg-amber-50/90 border border-amber-300 rounded-xl p-3 text-[11px] space-y-1.5"
+            >
+              <div
+                class="flex items-center justify-between border-b border-amber-200 pb-1"
+              >
+                <span class="font-bold text-amber-900 flex items-center gap-1">
+                  <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
+                  INTERNAL ADMIN (HPP)
+                </span>
+                <span
+                  class="text-[9px] font-mono bg-amber-200 text-amber-900 px-1.5 rounded font-bold"
+                  >RAHASIA</span
+                >
+              </div>
+              <div
+                id="admin-items-list"
+                class="space-y-1 font-mono text-[10px] text-slate-700"
+              ></div>
+              <div
+                class="pt-1.5 border-t border-amber-200 flex justify-between font-mono font-bold text-xs text-emerald-800"
+              >
+                <span>PROFIT BERSIH:</span>
+                <span id="admin-net-profit">Rp 693.100</span>
+              </div>
+            </div>
+
+            <!-- Ringkasan Pembayaran -->
+            <div
+              class="mt-3 pt-2 border-t-2 border-navy-900 space-y-1.5 font-mono text-xs"
+            >
+              <div class="flex justify-between">
+                <span class="text-slate-600">SUBTOTAL :</span>
+                <span id="rec-sum-subtotal" class="font-semibold"
+                  >11.340.000</span
+                >
+              </div>
+              <div
+                id="rec-row-diskon"
+                class="flex justify-between text-emerald-700"
+              >
+                <span>DISKON :</span>
+                <span id="rec-sum-diskon">- 396.900</span>
+              </div>
+              <div class="flex justify-between text-navy-800">
+                <span>DP :</span>
+                <span id="rec-sum-dp" class="font-semibold">2.500.000</span>
+              </div>
+              <div
+                class="flex justify-between pt-1.5 border-t border-slate-300 text-sm font-extrabold text-navy-900 bg-gold-100/80 px-2.5 py-1.5 rounded-lg"
+              >
+                <span>SISA BAYAR :</span>
+                <span id="rec-sum-sisa">8.443.100</span>
+              </div>
+            </div>
+
+            <!-- Payment Info -->
+            <div
+              class="mt-4 pt-3 border-t border-slate-200 text-[10px] font-mono space-y-1"
+            >
+              <p class="font-bold text-navy-900 font-sans text-xs">
+                Transfer Resmi (a.n. DIVA Travel Wisata)
+              </p>
+              <p class="font-bold text-navy-900">
+                BCA: 2950924139 &bull; BNI: 351890741
+              </p>
+              <p class="text-slate-500 font-sans">
+                WA: 0822-5203-3122 &bull; admin@divatravelwisata.id
+              </p>
+            </div>
+          </div>
+
+          <!-- Tombol Aksi Cetak & Share -->
+          <div class="no-print grid grid-cols-2 gap-2.5">
+            <button
+              onclick="printReceipt()"
+              class="bg-navy-900 hover:bg-navy-800 active:scale-[0.98] text-white font-bold py-3.5 px-3 rounded-2xl shadow-sm flex items-center justify-center gap-2 text-xs transition"
+            >
+              <i data-lucide="printer" class="w-4 h-4 text-gold-400"></i>
+              <span>Cetak / PDF</span>
+            </button>
+
+            <button
+              onclick="openShareModal()"
+              class="bg-gold-500 hover:bg-gold-400 active:scale-[0.98] text-navy-950 font-extrabold py-3.5 px-3 rounded-2xl shadow-sm flex items-center justify-center gap-2 text-xs transition"
+            >
+              <i data-lucide="share-2" class="w-4 h-4"></i>
+              <span>Bagikan</span>
+            </button>
+          </div>
+        </section>
+      </main>
+
+      <!-- ===================================================================== -->
+      <!-- MOBILE BOTTOM NAVIGATION BAR (Muncul di Layar 2, 3, 4)                -->
+      <!-- ===================================================================== -->
+      <nav
+        id="mobile-bottom-nav"
+        class="no-print hidden fixed bottom-0 w-full max-w-[440px] bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-2 z-30 shadow-[0_-4px_20px_rgba(11,37,69,0.08)]"
+      >
+        <div class="grid grid-cols-3 gap-1">
+          <button
+            onclick="switchScreen(2)"
+            id="bot-nav-2"
+            class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-navy-900 text-white transition"
+          >
+            <i data-lucide="map-pin" class="w-4 h-4 mb-0.5 text-gold-400"></i>
+            <span class="text-[10px] font-bold">1. Layanan</span>
+          </button>
+
+          <button
+            onclick="switchScreen(3)"
+            id="bot-nav-3"
+            class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:bg-slate-100 transition"
+          >
+            <i data-lucide="calculator" class="w-4 h-4 mb-0.5"></i>
+            <span class="text-[10px] font-semibold">2. Kalkulasi</span>
+          </button>
+
+          <button
+            onclick="switchScreen(4)"
+            id="bot-nav-4"
+            class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:bg-slate-100 transition"
+          >
+            <i data-lucide="receipt" class="w-4 h-4 mb-0.5"></i>
+            <span class="text-[10px] font-semibold">3. Kwitansi</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- BOTTOM SHEET MODAL SHARE (Mobile Drawer Style)                        -->
+    <!-- ===================================================================== -->
+    <div
+      id="share-modal"
+      class="no-print hidden fixed inset-0 z-50 bg-navy-950/60 backdrop-blur-xs flex items-end justify-center"
+    >
+      <div
+        class="bg-white w-full max-w-[440px] rounded-t-3xl p-5 shadow-2xl border-t border-slate-200 screen-fade"
+      >
+        <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto mb-3"></div>
+        <div
+          class="flex items-center justify-between pb-3 border-b border-slate-100"
+        >
+          <div>
+            <h3 class="text-sm font-bold text-navy-900">
+              Bagikan &amp; Ekspor Struk
+            </h3>
+            <p class="text-[11px] text-slate-500">
+              Pilih platform pengiriman kwitansi
+            </p>
+          </div>
+          <button
+            onclick="closeShareModal()"
+            class="p-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600"
+          >
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2 py-4 text-center">
+          <button
+            onclick="shareToPlatform('WhatsApp')"
+            class="flex flex-col items-center gap-1.5 p-2 rounded-2xl active:bg-emerald-50 transition"
+          >
+            <div
+              class="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shadow-md"
+            >
+              <i data-lucide="message-circle" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-700"
+              >WhatsApp</span
+            >
+          </button>
+
+          <button
+            onclick="
+              closeShareModal();
+              printReceipt();
+            "
+            class="flex flex-col items-center gap-1.5 p-2 rounded-2xl active:bg-red-50 transition"
+          >
+            <div
+              class="w-12 h-12 rounded-2xl bg-rose-600 text-white flex items-center justify-center shadow-md"
+            >
+              <i data-lucide="file-text" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-700"
+              >Ekspor PDF</span
+            >
+          </button>
+
+          <button
+            onclick="shareToPlatform('Email')"
+            class="flex flex-col items-center gap-1.5 p-2 rounded-2xl active:bg-blue-50 transition"
+          >
+            <div
+              class="w-12 h-12 rounded-2xl bg-navy-800 text-white flex items-center justify-center shadow-md"
+            >
+              <i data-lucide="mail" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-700">Email</span>
+          </button>
+
+          <button
+            onclick="copyReceiptSummary()"
+            class="flex flex-col items-center gap-1.5 p-2 rounded-2xl active:bg-amber-50 transition"
+          >
+            <div
+              class="w-12 h-12 rounded-2xl bg-gold-500 text-navy-950 flex items-center justify-center shadow-md"
+            >
+              <i data-lucide="copy" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-700"
+              >Salin Info</span
+            >
+          </button>
+        </div>
+
+        <div
+          id="share-feedback"
+          class="hidden mb-3 p-2.5 rounded-xl bg-navy-900 text-white text-xs text-center font-medium"
+        >
+          Teks ringkasan kwitansi berhasil disalin!
+        </div>
+
+        <button
+          onclick="closeShareModal()"
+          class="w-full py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 transition"
+        >
+          Tutup
+        </button>
+      </div>
+    </div>
+
+    <script>
+      lucide.createIcons();
+
+      let currentScreen = 1;
+      let receiptMode = "pelanggan";
+
+      function formatRupiah(num, withPrefix = true) {
+        const val = Math.round(num || 0);
+        const formatted = val.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        return withPrefix ? `Rp ${formatted}` : formatted;
+      }
+
+      function formatDateID(dateStr) {
+        if (!dateStr) return "-";
+        const parts = dateStr.split("-");
+        if (parts.length !== 3) return dateStr;
+        return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      }
+
+      function initAutoDate() {
+        const today = new Date();
+        const months = [
+          "Januari",
+          "Februari",
+          "Maret",
+          "April",
+          "Mei",
+          "Juni",
+          "Juli",
+          "Agustus",
+          "September",
+          "Oktober",
+          "November",
+          "Desember",
+        ];
+        const d = String(today.getDate()).padStart(2, "0");
+        const mName = months[today.getMonth()];
+        const mNum = String(today.getMonth() + 1).padStart(2, "0");
+        const y = today.getFullYear();
+
+        document.getElementById("tgl-daftar-text").textContent =
+          `${d} ${mName} ${y}`;
+        document.getElementById("rec-tgl-daftar").textContent =
+          `${d}/${mNum}/${y}`;
+      }
+
+      function switchScreen(screenNum) {
+        currentScreen = screenNum;
+
+        const header = document.getElementById("mobile-header");
+        const bottomNav = document.getElementById("mobile-bottom-nav");
+        const loginSec = document.getElementById("screen-1");
+        const workspace = document.getElementById("workspace-container");
+
+        if (screenNum === 1) {
+          header.classList.add("hidden");
+          bottomNav.classList.add("hidden");
+          workspace.classList.add("hidden");
+          loginSec.classList.remove("hidden");
+        } else {
+          loginSec.classList.add("hidden");
+          header.classList.remove("hidden");
+          bottomNav.classList.remove("hidden");
+          workspace.classList.remove("hidden");
+
+          ["screen-2", "screen-3", "screen-4"].forEach((id) => {
+            document.getElementById(id).classList.add("hidden");
+          });
+          document
+            .getElementById(`screen-${screenNum}`)
+            .classList.remove("hidden");
+
+          const stepLabels = {
+            2: { step: "Tahap 1 dari 3", title: "Layanan & Destinasi" },
+            3: { step: "Tahap 2 dari 3", title: "Kalkulasi Biaya" },
+            4: { step: "Tahap 3 dari 3", title: "Kwitansi & Output" },
+          };
+          document.getElementById("header-step-label").textContent =
+            stepLabels[screenNum].step;
+          document.getElementById("header-page-title").textContent =
+            stepLabels[screenNum].title;
+
+          [2, 3, 4].forEach((num) => {
+            const btn = document.getElementById(`bot-nav-${num}`);
+            const icon = btn.querySelector("svg");
+            if (num === screenNum) {
+              btn.className =
+                "flex flex-col items-center justify-center py-1.5 rounded-xl bg-navy-900 text-white transition";
+              if (icon) icon.classList.add("text-gold-400");
+            } else {
+              btn.className =
+                "flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:bg-slate-100 transition";
+              if (icon) icon.classList.remove("text-gold-400");
+            }
+          });
+        }
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        syncState();
+        recalculate();
+      }
+
+      function scrollToEl(id) {
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function togglePassword() {
+        const pwdInput = document.getElementById("login-pwd");
+        const icon = document.getElementById("pwd-eye-icon");
+        if (pwdInput.type === "password") {
+          pwdInput.type = "text";
+          icon.setAttribute("data-lucide", "eye-off");
+        } else {
+          pwdInput.type = "password";
+          icon.setAttribute("data-lucide", "eye");
+        }
+        lucide.createIcons();
+      }
+
+      function handleLogin(e) {
+        e.preventDefault();
+        const userVal = document.getElementById("login-user").value.trim();
+        if (userVal) {
+          document.getElementById("nav-username").textContent = userVal;
+        }
+        switchScreen(2);
+      }
+
+      function syncState() {
+        const pelanggan =
+          document.getElementById("input-pelanggan").value || "Pelanggan Umum";
+        const tglKegiatan = document.getElementById("input-tgl-kegiatan").value;
+        const d1 = document.getElementById("input-dest-1").value.trim();
+        const d2 = document.getElementById("input-dest-2").value.trim();
+        const d3 = document.getElementById("input-dest-3").value.trim();
+        const lokasi = document.getElementById("input-lokasi").value || "-";
+        const jam = document.getElementById("input-jam").value || "-";
+
+        document.getElementById("lbl-tiket-1").textContent =
+          `1. ${d1 || "Destinasi 1"}`;
+        document.getElementById("lbl-tiket-2").textContent =
+          `2. ${d2 || "Destinasi 2"}`;
+        document.getElementById("lbl-tiket-3").textContent =
+          `3. ${d3 || "Destinasi 3"}`;
+
+        document.getElementById("rec-pelanggan").textContent = pelanggan;
+        document.getElementById("rec-tgl-kegiatan").textContent =
+          formatDateID(tglKegiatan);
+        document.getElementById("rec-lokasi").textContent = lokasi;
+        document.getElementById("rec-jam").textContent = `${jam} WIB`;
+
+        const destList = [d1, d2, d3].filter(Boolean);
+        document.getElementById("rec-destinasi").textContent =
+          destList.length > 0
+            ? destList.map((item, i) => `${i + 1}. ${item}`).join(", ")
+            : "-";
+
+        const pax = parseInt(document.getElementById("input-pax").value) || 1;
+        const mainDest = d1 || "Open Trip Wisata";
+        document.getElementById("rec-service-desc").innerHTML =
+          `${mainDest} (${destList.length} Destinasi) &bull; <strong>${pax} Pax</strong>`;
+      }
+
+      function recalculate() {
+        const vTransport = document.getElementById("chk-transport").checked
+          ? parseFloat(document.getElementById("cost-transport").value) || 0
+          : 0;
+
+        const chkTiket = document.getElementById("chk-tiket").checked;
+        const vTiket1 = chkTiket
+          ? parseFloat(document.getElementById("cost-tiket-1").value) || 0
+          : 0;
+        const vTiket2 = chkTiket
+          ? parseFloat(document.getElementById("cost-tiket-2").value) || 0
+          : 0;
+        const vTiket3 = chkTiket
+          ? parseFloat(document.getElementById("cost-tiket-3").value) || 0
+          : 0;
+        const vTiketTotal = vTiket1 + vTiket2 + vTiket3;
+
+        const chkMakan = document.getElementById("chk-makan").checked;
+        const makanFreq =
+          parseInt(document.getElementById("makan-freq").value) || 1;
+        const makanUnit =
+          parseFloat(document.getElementById("cost-makan-unit").value) || 0;
+        const vMakan = chkMakan ? makanFreq * makanUnit : 0;
+        document.getElementById("subtotal-makan-badge").textContent =
+          formatRupiah(vMakan);
+
+        const chkSnack = document.getElementById("chk-snack").checked;
+        const vSnackPagi = chkSnack
+          ? parseFloat(document.getElementById("cost-snack-pagi").value) || 0
+          : 0;
+        const vSnackSore = chkSnack
+          ? parseFloat(document.getElementById("cost-snack-sore").value) || 0
+          : 0;
+        const vSnackTotal = vSnackPagi + vSnackSore;
+
+        const vDrink = document.getElementById("chk-drink").checked
+          ? parseFloat(document.getElementById("cost-drink").value) || 0
+          : 0;
+        const vParkir = document.getElementById("chk-parkir").checked
+          ? parseFloat(document.getElementById("cost-parkir").value) || 0
+          : 0;
+        const vSopir = document.getElementById("chk-sopir").checked
+          ? parseFloat(document.getElementById("cost-sopir").value) || 0
+          : 0;
+        const vTl = document.getElementById("chk-tl").checked
+          ? parseFloat(document.getElementById("cost-tl").value) || 0
+          : 0;
+        const vGuide = document.getElementById("chk-guide").checked
+          ? parseFloat(document.getElementById("cost-guide").value) || 0
+          : 0;
+        const vExtra = document.getElementById("chk-extra").checked
+          ? parseFloat(document.getElementById("cost-extra").value) || 0
+          : 0;
+        const vMargin = document.getElementById("chk-margin").checked
+          ? parseFloat(document.getElementById("cost-margin").value) || 0
+          : 0;
+
+        const totalHPP =
+          vTransport +
+          vTiketTotal +
+          vMakan +
+          vSnackTotal +
+          vDrink +
+          vParkir +
+          vSopir +
+          vTl +
+          vGuide +
+          vExtra;
+        const subtotalJual = totalHPP + vMargin;
+
+        const chkDiskon = document.getElementById("chk-diskon").checked;
+        const diskonPersen = chkDiskon
+          ? parseFloat(document.getElementById("diskon-persen").value) || 0
+          : 0;
+        const nominalDiskon = Math.round(subtotalJual * (diskonPersen / 100));
+        document.getElementById("diskon-nominal-text").textContent =
+          `- ${formatRupiah(nominalDiskon)}`;
+
+        const grandTotal = Math.max(0, subtotalJual - nominalDiskon);
+
+        const chkDp = document.getElementById("chk-dp").checked;
+        const dpInput = document.getElementById("cost-dp");
+        dpInput.disabled = !chkDp;
+        const nominalDP = chkDp
+          ? Math.max(0, parseFloat(dpInput.value) || 0)
+          : 0;
+
+        const sisaBayar = Math.max(0, grandTotal - nominalDP);
+
+        const pax = Math.max(
+          1,
+          parseInt(document.getElementById("input-pax").value) || 1,
+        );
+        const hargaPerPax = Math.round(grandTotal / pax);
+
+        document.getElementById("calc-subtotal").textContent =
+          formatRupiah(subtotalJual);
+        document.getElementById("calc-diskon").textContent =
+          `- ${formatRupiah(nominalDiskon)}`;
+        document.getElementById("calc-grand-total").textContent =
+          formatRupiah(grandTotal);
+        document.getElementById("lbl-pax-count").textContent = pax;
+        document.getElementById("calc-per-pax").textContent =
+          formatRupiah(hargaPerPax);
+
+        document.getElementById("rec-unit-price").textContent = formatRupiah(
+          hargaPerPax,
+        ).replace(" ", "");
+        document.getElementById("rec-subtotal").textContent = formatRupiah(
+          subtotalJual,
+        ).replace(" ", "");
+        document.getElementById("rec-sum-subtotal").textContent = formatRupiah(
+          subtotalJual,
+          false,
+        );
+
+        const rowDiskon = document.getElementById("rec-row-diskon");
+        if (nominalDiskon > 0) {
+          rowDiskon.classList.remove("hidden");
+          document.getElementById("rec-sum-diskon").textContent =
+            `- ${formatRupiah(nominalDiskon, false)}`;
+        } else {
+          rowDiskon.classList.add("hidden");
+        }
+
+        document.getElementById("rec-sum-dp").textContent = formatRupiah(
+          nominalDP,
+          false,
+        );
+        document.getElementById("rec-sum-sisa").textContent = formatRupiah(
+          sisaBayar,
+          false,
+        );
+
+        const netProfit = grandTotal - totalHPP;
+        document.getElementById("admin-net-profit").textContent =
+          formatRupiah(netProfit);
+
+        const adminList = document.getElementById("admin-items-list");
+        adminList.innerHTML = `
+          <div class="flex justify-between"><span>Transportasi:</span><span>${formatRupiah(vTransport)}</span></div>
+          <div class="flex justify-between"><span>Tiket (3 Destinasi):</span><span>${formatRupiah(vTiketTotal)}</span></div>
+          <div class="flex justify-between"><span>Makan (${makanFreq}x) &amp; Snack:</span><span>${formatRupiah(vMakan + vSnackTotal)}</span></div>
+          <div class="flex justify-between"><span>Drink, Parkir &amp; Crew:</span><span>${formatRupiah(vDrink + vParkir + vSopir + vTl + vGuide)}</span></div>
+          ${vExtra > 0 ? `<div class="flex justify-between"><span>Biaya Tambahan:</span><span>${formatRupiah(vExtra)}</span></div>` : ""}
+          <div class="flex justify-between font-bold text-navy-900 pt-1 border-t border-amber-200"><span>Total HPP:</span><span>${formatRupiah(totalHPP)}</span></div>
+        `;
+
+        syncState();
+      }
+
+      function switchReceiptMode(mode) {
+        receiptMode = mode;
+        const btnPel = document.getElementById("tab-kw-pelanggan");
+        const btnAdm = document.getElementById("tab-kw-admin");
+        const adminBox = document.getElementById("admin-breakdown-box");
+        const badgeRole = document.getElementById("receipt-badge-role");
+
+        if (mode === "admin") {
+          btnAdm.className =
+            "py-2 px-3 rounded-xl text-xs font-bold bg-navy-900 text-white shadow-xs transition";
+          btnPel.className =
+            "py-2 px-3 rounded-xl text-xs font-semibold text-navy-800 hover:bg-navy-50 transition";
+          adminBox.classList.remove("hidden");
+          badgeRole.textContent = "KWITANSI INTERNAL ADMIN (HPP & PROFIT)";
+          badgeRole.className =
+            "text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900";
+        } else {
+          btnPel.className =
+            "py-2 px-3 rounded-xl text-xs font-bold bg-navy-900 text-white shadow-xs transition";
+          btnAdm.className =
+            "py-2 px-3 rounded-xl text-xs font-semibold text-navy-800 hover:bg-navy-50 transition";
+          adminBox.classList.add("hidden");
+          badgeRole.textContent = "KWITANSI RESMI PELANGGAN";
+          badgeRole.className =
+            "text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-navy-100 text-navy-900";
+        }
+      }
+
+      function printReceipt() {
+        window.print();
+      }
+
+      function openShareModal() {
+        document.getElementById("share-modal").classList.remove("hidden");
+        document.getElementById("share-feedback").classList.add("hidden");
+      }
+
+      function closeShareModal() {
+        document.getElementById("share-modal").classList.add("hidden");
+      }
+
+      function getReceiptTextSummary() {
+        const pelanggan = document.getElementById("rec-pelanggan").textContent;
+        const tgl = document.getElementById("rec-tgl-kegiatan").textContent;
+        const dest = document.getElementById("rec-destinasi").textContent;
+        const jam = document.getElementById("rec-jam").textContent;
+        const lokasi = document.getElementById("rec-lokasi").textContent;
+        const pax = document.getElementById("input-pax").value;
+        const perPax = document.getElementById("calc-per-pax").textContent;
+        const dp = document.getElementById("rec-sum-dp").textContent;
+        const sisa = document.getElementById("rec-sum-sisa").textContent;
+
+        return (
+          `*KWITANSI DIVA TRAVEL WISATA*\n` +
+          `No: DTV-26.009\n` +
+          `Pelanggan: ${pelanggan}\n` +
+          `Tgl Kegiatan: ${tgl}\n` +
+          `Tujuan: ${dest}\n` +
+          `Penjemputan: ${lokasi} (${jam})\n` +
+          `Peserta: ${pax} Pax (${perPax}/pax)\n` +
+          `DP: Rp ${dp}\n` +
+          `*Sisa Pembayaran: Rp ${sisa}*\n\n` +
+          `Transfer Resmi: BCA 2950924139 / BNI 351890741 a.n DIVA Travel Wisata`
+        );
+      }
+
+      function shareToPlatform(platform) {
+        const text = encodeURIComponent(getReceiptTextSummary());
+        if (platform === "WhatsApp") {
+          window.open(`https://wa.me/?text=${text}`, "_blank");
+        } else if (platform === "Email") {
+          window.open(
+            `mailto:?subject=Kwitansi%20DIVA%20Travel%20Wisata&body=${text}`,
+            "_blank",
+          );
+        }
+      }
+
+      function copyReceiptSummary() {
+        const text = getReceiptTextSummary();
+        const tempArea = document.createElement("textarea");
+        tempArea.value = text;
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        document.execCommand("copy");
+        document.body.removeChild(tempArea);
+
+        const fb = document.getElementById("share-feedback");
+        fb.classList.remove("hidden");
+      }
+
+      window.onload = function () {
+        initAutoDate();
+        syncState();
+        recalculate();
+      };
+    </script>
+  </body>
+</html>
